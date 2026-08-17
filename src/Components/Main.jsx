@@ -55,7 +55,13 @@ const Main = () => {
                 {tasks.map((task, index) => {
                   const isSelected = selectedTask?.id === task.id;
                   return (
-                    <div key={task.id} className="w-full h-[12.5%] shrink-0">
+                    <div
+                      key={task.id}
+                      className="w-full h-[12.5%] shrink-0"
+                      onClick={() => {
+                        setSelectedTask(isSelected ? null : task);
+                      }}
+                    >
                       <div
                         className={`w-full min-h-[15%]  p-2 border-b border-black/5 flex items-center justify-between ${isSelected ? "bg-black/5" : "hover:bg-black/5"}
                         `}
