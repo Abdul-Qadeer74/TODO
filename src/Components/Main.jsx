@@ -1,12 +1,9 @@
-import React, { useEffect } from "react";
-import { X, MoveRight } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import CheckCircleIcon from "./CheckCircleIcon";
 import DotIcon from "./DotIcon";
-import { useThemeStore, useTaskStore } from "./Store";
+import { useTaskStore } from "./Store";
 
 const Main = () => {
-  const { Darkmode, toggleTheme } = useThemeStore();
-
   const {
     tasks,
     isAddOpen,
@@ -16,9 +13,8 @@ const Main = () => {
     addTask,
     title,
     setTitle,
-    Description,
-    setDescription,
     deleteTask,
+    toggleTaskComplete,
   } = useTaskStore();
 
   useEffect(() => {
@@ -28,97 +24,160 @@ const Main = () => {
   const handleFormSubmit = (e) => {
     e.preventDefault();
     if (!title.trim()) return;
-
-    addTask(title, Description);
+    addTask(title);
     setTitle("");
-    setDescription("");
+    setIsAddOpen(false);
   };
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", Darkmode);
-  }, [Darkmode]);
-
-  function delNote(index) {
-    deleteTask(index);
-  }
-
   return (
-    <div className="h-[50%] lg:w-[40%] sm:w-[90%] xs:w-[95%]  flex flex-col   bg-white/90 backdrop-blur-sm    ">
-      {tasks.length === 0 ? (
-        <p className="h-full w-full flex items-center justify-center text-2xl  text-[#808586] ">
-          No Tasks Today.
-        </p>
-      ) : (
-        <div className="flex flex-wrap  overflow-y-auto   h-[45%] w-full  [&::-webkit-scrollbar]:hidden  ">
-          {tasks.map((tasks, index) => (
-            <div
-              key={index}
-              className="h-[45%]  w-full   border-1 border-amber-50 flex    items-center justify-evenly p-1 justify-evenly     overflow-hidden shrink-0
-              bg-[#a5966f]/30 backdrop-blur-sm "
-            >
-              <CheckCircleIcon className=" w-[5%]" />
-
-              <div className="h-[77%] w-full ">
-                <h3 className="text-xl text-[#68696a] h-[80%] overflow-hidden w-[80%] ">
-                  {tasks.title}
-                </h3>
+    <div className="w-full h-full flex justify-center min-h-0">
+      <div className="w-full h-full min-h-0 flex flex-col gap-[2%]">
+        <div
+          className="
+            w-full h-full min-h-0 bg-[#e1dad0]/90 backdrop-blur-md rounded-xl overflow-hidden shadow-lg border border-white/20 flex flex-col
+          "
+        >
+          <div
+            className="
+              h-full overflow-y-auto overflow-x-hidden [&::-webkit-scrollbar]:hidden scrollbar-none
+            "
+          >
+            {tasks.length === 0 ? (
+              <div
+                className="
+                  w-full h-full flex items-center justify-center text-sm text-gray-500
+                "
+              >
+                No Tasks Today.
               </div>
-              <DotIcon />
+            ) : (
+              <div className="w-full h-full">
+                {tasks.map((task, index) => {
+                  const isSelected = selectedTask?.id === task.id;
+                  return (
+                    <div key={task.id} className="w-full h-[12.5%] shrink-0">
+                      <div
+                        className={`w-full min-h-[15%]  p-2 border-b border-black/5 flex items-center justify-between ${isSelected ? "bg-black/5" : "hover:bg-black/5"}
+                        `}
+                      >
+                        <div
+                          className="flex items-center gap-[3%] min-w-0 flex-1
+                          "
+                        >
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              toggleTaskComplete(task.id);
+                            }}
+                            className="shrink-0"
+                          >
+                            <CheckCircleIcon completed={task.completed} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedTask(task)}
+                            className="min-w-0 flex-1 text-left
+                            "
+                          >
+                            <span
+                              className={`text-sm sm:text-base font-medium truncate block
+                                ${
+                                  task.completed
+                                    ? "text-gray-400"
+                                    : "text-gray-800"
+                                }
+                              `}
+                            >
+                              {task.title}
+                            </span>
+                          </button>
+                        </div>
+
+                        <div
+                          className="shrink-0 ml-[3%] w-[10%] h-[10%] flex items-center justify-center touch-none select-none
+                          "
+                        >
+                          <DotIcon />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {selectedTask && (
+            <div
+              className="shrink-0 w-full h-[45%] bg-[#ebdcd0] p-5 fixed z-50 bottom-0
+              "
+            >
+              <div className="text-sm sm:text-base text-gray-800 font-medium mb-[1%]">
+                <span className="font-bold">Completed:</span>{" "}
+                {selectedTask.completed ? "Completed" : "Not Completed"}
+              </div>
+
+              <div className="text-sm sm:text-base text-gray-800 font-medium">
+                <span className="font-bold">Created At:</span>{" "}
+                {selectedTask.createdAt || "No date"}
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  deleteTask(selectedTask.id);
+                  setSelectedTask(null);
+                }}
+                className="w-full m-[1%] py-[2%] rounded-lg bg-red-200/80 hover:bg-red-300 text-red-600 text-sm font-bold transition-all"
+              >
+                Delete
+              </button>
             </div>
-          ))}
+          )}
         </div>
-      )}
-      {isAddOpen && (
-        <div className="h-[90%] w-full  rounded-xl flex  items-center justify-center fixed bg-black/70 backdrop-blur-sm ">
-          <div className="h-full w-full flex  flex-col ">
+
+        {isAddOpen && (
+          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
             <form
               onSubmit={handleFormSubmit}
-              className="h-[90%] w-full flex items-center justify-evenly flex-col"
+              className="w-full max-w-full sm:max-w-[50%] bg-[#e1dad0] p-5 rounded-2xl shadow-xl flex flex-col gap-4"
             >
-              <div className="h-full w-[90%]  flex items-center justify-evenly">
-                <input
-                  type="text"
-                  placeholder="Task Heading"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  required
-                  className="h-[20%] w-[90%] border-1 rounded dark:border-[#b4b4b4] dark:text-[#b4b4b4] flex items-center p-2 text-[#2b3439]"
-                />
+              <h3 className="text-base font-bold text-gray-800">
+                ADD NEW TASK
+              </h3>
+
+              <input
+                type="text"
+                placeholder="Task Heading"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+                autoFocus
+                className="w-full p-3 rounded-lg border border-gray-400 bg-white text-gray-800 focus:outline-none"
+              />
+
+              <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsAddOpen(false)}
-                  className="h-[20%] w-[35%] border-1 border-[#b4b4b4] text-red-500 rounded"
+                  onClick={() => {
+                    setIsAddOpen(false);
+                    setTitle("");
+                  }}
+                  className="flex-1 py-2 rounded-lg border border-gray-400 text-red-600 font-semibold bg-white/50"
                 >
                   Cancel
                 </button>
+
                 <button
                   type="submit"
-                  className="h-[20%] w-[35%] border-1 border-[#b4b4b4] text-white rounded "
+                  className="flex-1 py-2 rounded-lg text-white font-semibold bg-[#a5966f] hover:bg-[#92845e]"
                 >
                   Save Task
                 </button>
               </div>
             </form>
           </div>
-        </div>
-      )}
-      <div className="w-full h-[50%] flex flex-col justify-evenly ">
-        <div className="h-[35%] border-1 flex items-center p-1">
-          <h1>Completed</h1>
-        </div>
-        <div className="h-[35%] border-1 flex items-center p-1">
-          <h1>time</h1>
-        </div>
-        <div className="h-[30%]">
-          <button
-            onClick={() => {
-              delNote(index);
-            }}
-            className="h-full w-full  text-red-500 bg-red-300/70 backdrop-blur-sm rounded  flex items-center justify-evenly text-xl cursor-pointer  "
-          >
-            DELETE
-          </button>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -1,32 +1,72 @@
 import { create } from "zustand";
 
-export const useThemeStore = create((set) => ({
-  Darkmode: true,
-  toggleTheme: () =>
-    set((state) => ({
-      Darkmode: !state.Darkmode,
-    })),
-}));
-
 export const useTaskStore = create((set) => ({
-  tasks: JSON.parse(localStorage.getItem("Task")) || [],
+  tasks: (() => {
+    try {
+      const saved = localStorage.getItem("Task");
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  })(),
   isAddOpen: false,
   selectedTask: null,
   title: "",
-  Description: "",
 
   setTitle: (title) => set({ title }),
-  setDescription: (Description) => set({ Description }),
   setIsAddOpen: (isOpen) => set({ isAddOpen: isOpen }),
   setSelectedTask: (task) => set({ selectedTask: task }),
-  deleteTask: (index) =>
-    set((state) => ({
-      tasks: state.tasks.filter((_, i) => i !== index),
-    })),
 
-  addTask: (title, Description) =>
-    set((state) => ({
-      tasks: [...state.tasks, { id: Date.now(), title, Description }],
-      isAddOpen: false,
-    })),
+  addTask: (title) =>
+    set((state) => {
+      const newTask = {
+        id: Date.now().toString(),
+        title: title || "Untitled Task",
+        completed: false,
+        createdAt: new Date().toLocaleString("en-US", {
+          month: "numeric",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }),
+      };
+
+      const updatedTasks = [newTask, ...state.tasks];
+
+      return {
+        tasks: updatedTasks,
+        selectedTask: newTask,
+        isAddOpen: false,
+        title: "",
+      };
+    }),
+
+  deleteTask: (id) =>
+    set((state) => {
+      const updatedTasks = state.tasks.filter((task) => task.id !== id);
+      return {
+        tasks: updatedTasks,
+        selectedTask: state.selectedTask?.id === id ? null : state.selectedTask,
+      };
+    }),
+
+  toggleTaskComplete: (id) =>
+    set((state) => {
+      const updatedTasks = state.tasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task,
+      );
+
+      return {
+        tasks: updatedTasks,
+        selectedTask:
+          state.selectedTask?.id === id
+            ? {
+                ...state.selectedTask,
+                completed: !state.selectedTask.completed,
+              }
+            : state.selectedTask,
+      };
+    }),
 }));
