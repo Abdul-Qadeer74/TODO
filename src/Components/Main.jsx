@@ -109,7 +109,7 @@ const Main = () => {
 
           {selectedTask && (
             <div
-              className="shrink-0 w-full h-[45%] bg-[#ebdcd0] p-5 fixed z-50 bottom-0
+              className="shrink-0 w-full h-[45%] bg-[#ebdcd0] p-5 fixed z-50 bottom-0 flex flex-col items-start justify-center
               "
             >
               <div className="text-sm sm:text-base text-gray-800 font-medium mb-[1%]">
