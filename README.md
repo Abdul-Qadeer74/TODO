@@ -1,2 +1,2 @@
 Live Preview
-[https://todolistbymq.netlify.app]
+[https://todosbymq.netlify.app]
