@@ -16,20 +16,33 @@ const Navbar = () => {
     setDescription,
   } = useTaskStore();
 
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    addTask(title);
+    setTitle("");
+  };
+
   return (
-    <div className="h-[15%] flex items-center justify-between rounded-xl px-2  bg-white">
-      <div className="w-[50%] h-full text-[#808586] flex items-center text-lg">
-        <h1>ADD NEW TASK</h1>
-      </div>
-      <div className="w-[50%] h-full text-[#2b3439]  flex items-center justify-end ">
-        <button
-          className="w-[28%] h-[70%]  rounded-xl p-1 flex items-center justify-evenly   border-[#666363] bg-[#a5966f]"
-          onClick={() => setIsAddOpen(true)}
-        >
-          <Plus />
-        </button>
-      </div>
-    </div>
+    <form
+      className="h-[15%] flex items-center justify-between rounded-xl px-2  bg-white"
+      onSubmit={handleFormSubmit}
+    >
+      <input
+        type="text"
+        placeholder="Add New Task"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        required
+        className="w-full p-3 rounded-lg  bg-white text-gray-800 focus:outline-none"
+      />
+      <button
+        type="submit"
+        className="w-[28%] h-[70%]  rounded-xl p-1 flex items-center justify-evenly   border-[#666363] bg-[#a5966f]"
+      >
+        <Plus />
+      </button>
+    </form>
   );
 };
 

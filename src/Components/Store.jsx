@@ -9,12 +9,10 @@ export const useTaskStore = create((set) => ({
       return [];
     }
   })(),
-  isAddOpen: false,
+
   selectedTask: null,
   title: "",
-
   setTitle: (title) => set({ title }),
-  setIsAddOpen: (isOpen) => set({ isAddOpen: isOpen }),
   setSelectedTask: (task) => set({ selectedTask: task }),
 
   addTask: (title) =>
@@ -34,7 +32,6 @@ export const useTaskStore = create((set) => ({
       };
 
       const updatedTasks = [newTask, ...state.tasks];
-
       return {
         tasks: updatedTasks,
         selectedTask: newTask,
@@ -67,6 +64,16 @@ export const useTaskStore = create((set) => ({
                 completed: !state.selectedTask.completed,
               }
             : state.selectedTask,
+      };
+    }),
+
+  reorderTasks: (fromIndex, toIndex) =>
+    set((state) => {
+      const newTasks = [...state.tasks];
+      const [movedTask] = newTasks.splice(fromIndex, 1);
+      newTasks.splice(toIndex, 0, movedTask);
+      return {
+        tasks: newTasks,
       };
     }),
 }));
